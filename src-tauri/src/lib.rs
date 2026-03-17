@@ -1,6 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use screenshots::Screen;
-
+use std::env;
 #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
@@ -9,16 +9,20 @@ fn greet(name: &str) -> String {
 #[tauri::command]
 fn capture_screen() -> String {
     let screens = Screen::all().unwrap();
-    let screen = &screens[0];
+
+    println!("Pantallas detectadas: {}", screens.len());
+
+    let screen = screens.iter().find(|s| s.display_info.is_primary).unwrap();
 
     let image = screen.capture().unwrap();
 
-    let path = "capture.png";
-    image.save(path).unwrap();
+    let mut path = env::current_dir().unwrap();
+    path.push("capture.png");
 
-    path.to_string()
+    image.save(&path).unwrap();
+
+    path.to_string_lossy().to_string()
 }
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
