@@ -1,13 +1,15 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use screenshots::Screen;
 use std::env;
+use std::fs;
+use tauri::Manager;
 #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
 #[tauri::command]
-fn capture_screen() -> String {
+fn capture_screen(app_handle: tauri::AppHandle) -> String {
     let screens = Screen::all().unwrap();
 
     println!("Pantallas detectadas: {}", screens.len());
@@ -16,8 +18,20 @@ fn capture_screen() -> String {
 
     let image = screen.capture().unwrap();
 
-    let mut path = env::current_dir().unwrap();
-    path.push("capture.png");
+    //Ruta capturas
+    let mut path = app_handle.path().document_dir().unwrap();
+    path.push("DocumentationShot");
+
+    fs::create_dir_all(&path).unwrap();
+
+    let file_name = format!(
+        "capture_{}.png",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+    );
+    path.push(file_name);
 
     image.save(&path).unwrap();
 
