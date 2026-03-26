@@ -1,5 +1,4 @@
 {
-  "$schema": "https://schema.tauri.app/config/2",
   "productName": "documentationshot",
   "version": "0.1.0",
   "identifier": "com.luis.documentationshot",
@@ -16,10 +15,19 @@
         "width": 800,
         "height": 600
       }
+      
     ],
     "security": {
-      "csp": null
-    }
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$DOCUMENT/**",
+          "$DOCUMENT/*"
+        ]
+      }
+}
+    
   },
   "bundle": {
     "active": true,
@@ -32,4 +40,6 @@
       "icons/icon.ico"
     ]
   }
+  
+  
 }
